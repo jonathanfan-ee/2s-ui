@@ -65,7 +65,8 @@ func GetDb(exclude string) ([]byte, error) {
 		}
 	}()
 
-	// Mirrors db.go's AutoMigrate list, minus model.LoginAttempt. That one is
+	// SourceTraffic contains short-lived source IPs and is excluded from exports.
+	// The other exclusion is model.LoginAttempt. That one is
 	// deliberately left out: it holds the login limiter's in-flight failure
 	// tallies and bans, so restoring a stale copy would either resurrect a ban
 	// the operator has already waited out or hand an attacker back a spent

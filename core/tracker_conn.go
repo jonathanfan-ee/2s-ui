@@ -569,6 +569,7 @@ func (w *wrappedConn) Read(b []byte) (int, error) {
 	n, err := w.Conn.Read(b)
 	if n > 0 {
 		w.info.up.Add(int64(n))
+		w.info.countSource(int64(n), 0)
 		w.tracker.touch(w.info)
 	}
 	if shouldUntrackIOErr(err) {
@@ -581,6 +582,7 @@ func (w *wrappedConn) Write(b []byte) (int, error) {
 	n, err := w.Conn.Write(b)
 	if n > 0 {
 		w.info.down.Add(int64(n))
+		w.info.countSource(0, int64(n))
 		w.tracker.touch(w.info)
 	}
 	if err != nil && shouldUntrackIOErr(err) {
@@ -615,6 +617,7 @@ func (w *wrappedPacketConn) ReadPacket(buffer *buf.Buffer) (destination M.Socksa
 	dest, err := w.PacketConn.ReadPacket(buffer)
 	if err == nil {
 		w.info.up.Add(int64(buffer.Len()))
+		w.info.countSource(int64(buffer.Len()), 0)
 		w.tracker.touch(w.info)
 	}
 	if shouldUntrackIOErr(err) {
@@ -629,6 +632,7 @@ func (w *wrappedPacketConn) WritePacket(buffer *buf.Buffer, destination M.Socksa
 	err := w.PacketConn.WritePacket(buffer, destination)
 	if err == nil {
 		w.info.down.Add(int64(n))
+		w.info.countSource(0, int64(n))
 		w.tracker.touch(w.info)
 	}
 	if err != nil && shouldUntrackIOErr(err) {

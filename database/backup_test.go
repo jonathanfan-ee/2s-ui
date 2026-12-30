@@ -100,7 +100,7 @@ func TestImportDBKeepsPoolUsableWhenImportFails(t *testing.T) {
 	}
 }
 
-// loginAttemptsTable is the one table GetDb deliberately leaves out; see the
+// loginAttemptsTable is one table GetDb deliberately leaves out; see the
 // comment on its AutoMigrate list.
 const loginAttemptsTable = "login_attempts"
 
@@ -156,6 +156,12 @@ func TestGetDbBacksUpEveryTable(t *testing.T) {
 	}
 
 	for _, table := range liveTables {
+		if table == "source_traffic" {
+			if backupDb.Migrator().HasTable(table) {
+				t.Error("source IPs must not be exported")
+			}
+			continue
+		}
 		if table == loginAttemptsTable {
 			continue
 		}

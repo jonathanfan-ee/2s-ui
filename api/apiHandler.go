@@ -128,6 +128,8 @@ func (a *APIHandler) getHandler(c *gin.Context) {
 		a.ApiService.GetStatus(c)
 	case "onlines":
 		a.ApiService.GetClusterOnlines(c)
+	case "sourceTraffic":
+		getSourceTraffic(c, true)
 	case "onlineIps":
 		a.ApiService.GetOnlineIps(c)
 	case "sessions":

@@ -35,6 +35,9 @@ func (s *StatsJob) Run() {
 	if err != nil {
 		logger.Warning("Get stats failed: ", err)
 	}
+	if err := service.FlushSourceTraffic(); err != nil {
+		logger.Warning("source traffic flush failed: ", err)
+	}
 	// Push even after a failed flush — the HTTP poll served the stale onlines
 	// in that case too. Must run on this goroutine: the payload snapshots
 	// onlineResources right after SaveStats rewrote it.

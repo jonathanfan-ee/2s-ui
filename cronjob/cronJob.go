@@ -54,6 +54,7 @@ func (c *CronJob) Start(loc *time.Location, trafficAge int, statsBucketSeconds i
 		}
 	}
 
+	service.ConfigureSourceTraffic(trafficAge, loc)
 	statsJob := NewStatsJob(trafficAge > 0, statsBucketSeconds)
 	addJob("@every 10s", statsJob, "stats job")
 	// So a shutdown can flush once more before it stops the core.
@@ -70,6 +71,13 @@ func (c *CronJob) Start(loc *time.Location, trafficAge int, statsBucketSeconds i
 	addJob("@every 1m", NewResetTrafficJob(), "traffic reset job")
 	if trafficAge > 0 {
 		addJob("@daily", NewDelStatsJob(trafficAge), "old stats cleanup")
+	} else {
+		// Source address history must still age out after statistics are disabled.
+		addJob("@daily", cron.FuncJob(func() {
+			if err := service.DeleteOldSources(31); err != nil {
+				logger.Warning("source traffic cleanup failed: ", err)
+			}
+		}), "source history cleanup")
 	}
 	// Start core if it is not running
 	addJob("@every 5s", NewCheckCoreJob(), "core watchdog")

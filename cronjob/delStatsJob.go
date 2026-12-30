@@ -17,6 +17,9 @@ func NewDelStatsJob(ta int) *DelStatsJob {
 }
 
 func (s *DelStatsJob) Run() {
+	if err := service.DeleteOldSources(s.trafficAge); err != nil {
+		logger.Warning("source traffic cleanup failed: ", err)
+	}
 	err := s.StatsService.DelOldStats(s.trafficAge)
 	if err != nil {
 		logger.Warning("Deleting old statistics failed: ", err)

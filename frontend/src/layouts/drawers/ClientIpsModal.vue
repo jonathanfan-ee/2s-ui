@@ -1,10 +1,10 @@
 <template>
-  <Modal :open="visible" :title="$t('ui.ipListTitle')" :width="480" @close="$emit('close')">
+  <Modal :open="visible" :title="$t('ui.ipListTitle')" :width="690" @close="$emit('close')">
     <div style="padding: 18px 20px;">
       <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
         <Chip color="brand"><span class="mono">{{ name }}</span></Chip>
         <div style="flex: 1;" />
-        <Btn sm variant="subtle" :disabled="loading" @click="loadData">
+        <Btn sm variant="subtle" :disabled="loading" @click="refresh++; loadData()">
           <Ico name="refresh" :size="14" /> {{ $t('ui.ipRefresh') }}
         </Btn>
       </div>
@@ -25,6 +25,7 @@
           </span>
         </div>
       </div>
+      <SourceTraffic v-if="visible && name" :name="name" :refresh="refresh" />
     </div>
   </Modal>
 </template>
@@ -38,7 +39,9 @@ import Chip from '@/components/ui/Chip.vue'
 import Btn from '@/components/ui/Btn.vue'
 import Ico from '@/components/ui/Ico.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import SourceTraffic from './SourceTraffic.vue'
 
+const refresh = ref(0)
 const props = defineProps<{
   visible: boolean
   name: string
@@ -75,7 +78,7 @@ const loadData = async () => {
   ips.value = data.success ? (data.obj?.ips ?? []) : []
 }
 
-watch(() => props.visible, (open) => {
+watch([() => props.visible, () => props.name], ([open]) => {
   if (open) {
     loadData()
     return
@@ -85,7 +88,7 @@ watch(() => props.visible, (open) => {
   awaited = ++issued
   loading.value = false
   ips.value = []
-})
+}, { immediate: true })
 
 // Date included, not just the time: the point of the list is judging which IPs
 // are stale, and a tunnel opened three days ago must not read as this afternoon.

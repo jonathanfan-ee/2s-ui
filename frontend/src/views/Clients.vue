@@ -140,13 +140,13 @@
                   >{{ $t('ui.online') }}</Chip>
                   <span v-else style="color: var(--text-3); font-size: 13px;">—</span>
                   <Chip
-                    v-if="c.limitIp > 0"
-                    :color="ipChipColor(c)"
+                    v-if="c.limitIp > 0 || dataStore.enableTraffic"
+                    :color="c.limitIp > 0 ? ipChipColor(c) : 'brand'"
                     style="cursor: pointer;"
-                    :title="ipCountTitle"
+                    :title="c.limitIp > 0 ? ipCountTitle : $t('ui.ipTraffic')"
                     @click.stop="showIps(c.name)"
                   >
-                    <span class="mono">{{ ipCount(c) }}/{{ c.limitIp }}</span>
+                    <span class="mono">{{ c.limitIp > 0 ? ipCount(c) + '/' + c.limitIp : 'IP' }}</span>
                   </Chip>
                 </span>
               </td>
@@ -253,13 +253,13 @@
             <!-- Spaced with a logical margin rather than a flex gap: .v relies on
                  text-overflow to clip a long status, which a flex container drops. -->
             <Chip
-              v-if="c.limitIp > 0"
-              :color="ipChipColor(c)"
+              v-if="c.limitIp > 0 || dataStore.enableTraffic"
+              :color="c.limitIp > 0 ? ipChipColor(c) : 'brand'"
               style="cursor: pointer; margin-inline-start: 5px;"
-              :title="ipCountTitle"
+              :title="c.limitIp > 0 ? ipCountTitle : $t('ui.ipTraffic')"
               @click.stop="showIps(c.name)"
             >
-              <span class="mono">{{ ipCount(c) }}/{{ c.limitIp }}</span>
+              <span class="mono">{{ c.limitIp > 0 ? ipCount(c) + '/' + c.limitIp : 'IP' }}</span>
             </Chip>
           </span>
         </div>
